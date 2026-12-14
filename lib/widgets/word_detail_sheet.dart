@@ -1,0 +1,89 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../core/theme.dart';
+import '../viewmodels/words_viewmodel.dart';
+import 'common.dart';
+
+/// Detail bottom sheet. Closes with the X button or by tapping outside.
+class WordDetailSheet extends StatelessWidget {
+  final String word;
+  const WordDetailSheet({super.key, required this.word});
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<WordsViewModel>();
+    final w = vm.byWord(word);
+    if (w == null) return const SizedBox.shrink();
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('WORD DETAILS',
+                    style: TextStyle(color: VaciColors.mute, fontWeight: FontWeight.w800, fontSize: 12)),
+                IconButton(
+                  icon: const Icon(Icons.close, color: VaciColors.mute),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            Text(w.word, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
+            Text(
+              [w.pos, if (w.ipa.isNotEmpty) w.ipa, if (w.priority) '⭐ Priority'].join(' · '),
+              style: const TextStyle(color: VaciColors.pri, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(w.meaningId, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            if (w.example.isNotEmpty)
+              VaciCard(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('IN A SENTENCE · DALAM KALIMAT',
+                        style: TextStyle(color: VaciColors.mute, fontSize: 11, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 4),
+                    Text('“${w.example}”'),
+                    if (w.exampleId.isNotEmpty)
+                      Text(w.exampleId, style: const TextStyle(color: VaciColors.mute, fontSize: 12)),
+                  ],
+                ),
+              ),
+            StatusChip(w.status),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: PrimaryButton(
+                    label: w.priority ? 'Remove ⭐' : '⭐ Priority',
+                    ghost: true,
+                    onPressed: () => context.read<WordsViewModel>().togglePriority(w.word),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: PrimaryButton(
+                    label: 'Practice',
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Review time arrives in Sprint 2.')),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
