@@ -13,7 +13,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<WordsViewModel>();
-    final due = vm.reviewCount;
+    final due = vm.dueWords.length;
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(18),
@@ -46,9 +46,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 PrimaryButton(
                   label: 'Start review',
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Review time arrives in Sprint 2.')),
-                  ),
+                  onPressed: due == 0 ? null : () => context.push('/review'),
                 ),
               ],
             ),

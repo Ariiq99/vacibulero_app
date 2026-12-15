@@ -29,7 +29,7 @@ class WordEntry {
     this.dueAt,
   });
 
-  WordEntry copyWith({WordStatus? status, bool? priority, int? step, DateTime? dueAt}) {
+  WordEntry copyWith({WordStatus? status, bool? priority, int? step, DateTime? dueAt, bool clearDue = false}) {
     return WordEntry(
       word: word,
       pos: pos,
@@ -42,7 +42,7 @@ class WordEntry {
       priority: priority ?? this.priority,
       createdAt: createdAt,
       step: step ?? this.step,
-      dueAt: dueAt ?? this.dueAt,
+      dueAt: clearDue ? null : (dueAt ?? this.dueAt),
     );
   }
 

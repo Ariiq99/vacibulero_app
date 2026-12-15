@@ -1,10 +1,16 @@
 import 'package:go_router/go_router.dart';
 
 import '../screens/add_word_screen.dart';
+import '../screens/explore_screen.dart';
+import '../screens/flashcard_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/placeholder_screen.dart';
+import '../screens/review_intro_screen.dart';
+import '../screens/review_quiz_screen.dart';
 import '../screens/shell_screen.dart';
 import '../screens/treasury_screen.dart';
+
+int _intParam(GoRouterState s, String key) => int.tryParse(s.uri.queryParameters[key] ?? '') ?? 0;
 
 final appRouter = GoRouter(
   initialLocation: '/home',
@@ -22,10 +28,7 @@ final appRouter = GoRouter(
           ),
         ]),
         StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/explore',
-            builder: (c, s) => const PlaceholderScreen(title: 'Explore', note: 'Coming in Sprint 2'),
-          ),
+          GoRoute(path: '/explore', builder: (c, s) => const ExploreScreen()),
         ]),
         StatefulShellBranch(routes: [
           GoRoute(
@@ -35,9 +38,12 @@ final appRouter = GoRouter(
         ]),
       ],
     ),
+    GoRoute(path: '/add', builder: (c, s) => AddWordScreen(prefill: s.uri.queryParameters['word'])),
     GoRoute(
-      path: '/add',
-      builder: (c, s) => AddWordScreen(prefill: s.uri.queryParameters['word']),
+      path: '/explore/cards',
+      builder: (c, s) => FlashcardScreen(theme: _intParam(s, 'theme'), level: _intParam(s, 'level')),
     ),
+    GoRoute(path: '/review', builder: (c, s) => const ReviewIntroScreen()),
+    GoRoute(path: '/review/quiz', builder: (c, s) => ReviewQuizScreen(word: s.uri.queryParameters['word'])),
   ],
 );

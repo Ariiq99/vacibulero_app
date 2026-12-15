@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/word_repository.dart';
+import '../models/study_word.dart';
 import '../models/word_entry.dart';
 import '../services/dictionary_service.dart';
 
@@ -87,6 +88,59 @@ class WordsViewModel extends ChangeNotifier {
     _words = [
       for (final w in _words) w.word == word ? w.copyWith(priority: !w.priority) : w,
     ];
+    await _repo.save(_words);
+    notifyListeners();
+  }
+
+  /// Review schedule: first review after 3 days, then 7, then 14.
+  /// Three correct reviews in a row make a word "mastered".
+  /// For a quick demo you can shorten these, e.g. Duration(minutes: 1).
+  static const reviewIntervals = [Duration(days: 3), Duration(days: 7), Duration(days: 14)];
+
+  List<WordEntry> get dueWords {
+    final now = DateTime.now();
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    final list = _words.where((w) {
+      if (w.status == WordStatus.mastered) return false;
+      return w.status == WordStatus.review || (w.dueAt != null && !w.dueAt!.isAfter(now));
+    }).toList();
+    list.sort((a, b) => (a.dueAt ?? epoch).compareTo(b.dueAt ?? epoch));
+    return list;
+  }
+
+  Future<void> saveExploreWord(StudyWord s) async {
+    if (byWord(s.word) != null) return;
+    final now = DateTime.now();
+    _words = [
+      ..._words,
+      WordEntry(
+        word: s.word,
+        pos: s.pos,
+        meaningId: s.meaningId,
+        example: s.example,
+        exampleId: s.exampleId,
+        createdAt: now,
+        dueAt: now.add(reviewIntervals[0]),
+      ),
+    ];
+    await _repo.save(_words);
+    notifyListeners();
+  }
+
+  Future<void> recordReview(String word, bool correct) async {
+    final w = byWord(word);
+    if (w == null) return;
+    final now = DateTime.now();
+    final WordEntry updated;
+    if (correct) {
+      final step = w.step + 1;
+      updated = step >= 3
+          ? w.copyWith(status: WordStatus.mastered, step: 3, clearDue: true)
+          : w.copyWith(status: WordStatus.learning, step: step, dueAt: now.add(reviewIntervals[step]));
+    } else {
+      updated = w.copyWith(status: WordStatus.review, step: w.step > 0 ? w.step - 1 : 0, clearDue: true);
+    }
+    _words = [for (final e in _words) e.word == word ? updated : e];
     await _repo.save(_words);
     notifyListeners();
   }
