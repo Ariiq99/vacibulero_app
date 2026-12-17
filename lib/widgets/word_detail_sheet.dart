@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
@@ -72,10 +73,9 @@ class WordDetailSheet extends StatelessWidget {
                   child: PrimaryButton(
                     label: 'Practice',
                     onPressed: () {
+                      final router = GoRouter.of(context);
                       Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Review time arrives in Sprint 2.')),
-                      );
+                      router.push(Uri(path: '/review/quiz', queryParameters: {'word': w.word}).toString());
                     },
                   ),
                 ),
