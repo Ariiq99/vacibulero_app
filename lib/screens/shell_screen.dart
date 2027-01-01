@@ -7,14 +7,14 @@ class ShellScreen extends StatelessWidget {
   final StatefulNavigationShell shell;
   const ShellScreen({super.key, required this.shell});
 
-  Widget _item(IconData icon, String label, int index) {
+  Widget _item(BuildContext context, IconData icon, String label, int index) {
     final active = shell.currentIndex == index;
-    final color = active ? VaciColors.pri : VaciColors.mute;
+    final color = active ? context.c.pri : context.c.mute;
     return Expanded(
       child: InkWell(
         onTap: () => shell.goBranch(index, initialLocation: index == shell.currentIndex),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: EdgeInsets.symmetric(vertical: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -33,24 +33,24 @@ class ShellScreen extends StatelessWidget {
       body: shell,
       floatingActionButton: FloatingActionButton(
         onPressed: () => context.push('/add'),
-        backgroundColor: VaciColors.acc,
-        foregroundColor: const Color(0xFF3A2415),
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add, size: 30),
+        backgroundColor: context.c.acc,
+        foregroundColor: Color(0xFF3A2415),
+        shape: CircleBorder(),
+        child: Icon(Icons.add, size: 30),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
-        shape: const CircularNotchedRectangle(),
+        color: context.c.card,
+        shape: CircularNotchedRectangle(),
         notchMargin: 6,
         padding: EdgeInsets.zero,
         child: Row(
           children: [
-            _item(Icons.home_outlined, 'Home', 0),
-            _item(Icons.menu_book_outlined, 'Treasury', 1),
-            const SizedBox(width: 64),
-            _item(Icons.explore_outlined, 'Explore', 2),
-            _item(Icons.person_outline, 'Profile', 3),
+            _item(context, Icons.home_outlined, 'Home', 0),
+            _item(context, Icons.menu_book_outlined, 'Treasury', 1),
+            SizedBox(width: 64),
+            _item(context, Icons.explore_outlined, 'Explore', 2),
+            _item(context, Icons.person_outline, 'Profile', 3),
           ],
         ),
       ),

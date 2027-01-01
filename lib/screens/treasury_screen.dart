@@ -39,21 +39,21 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-    padding: const EdgeInsets.only(right: 8),
+    padding: EdgeInsets.only(right: 8),
     child: ChoiceChip(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
       showCheckmark: false,
-      selectedColor: VaciColors.pri,
-      backgroundColor: Colors.white,
+      selectedColor: context.c.pri,
+      backgroundColor: context.c.card,
       labelStyle: TextStyle(
-        color: selected ? Colors.white : VaciColors.ink,
+        color: selected ? context.c.onPri : context.c.ink,
         fontWeight: FontWeight.w700,
         fontSize: 12.5,
       ),
       shape: StadiumBorder(
-        side: BorderSide(color: selected ? VaciColors.pri : VaciColors.line),
+        side: BorderSide(color: selected ? context.c.pri : context.c.line),
       ),
     ),
   );
@@ -61,9 +61,9 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
   void _openDetail(String word) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: VaciColors.bg,
+      backgroundColor: context.c.bg,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) => WordDetailSheet(word: word),
@@ -77,22 +77,22 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Elephant(size: 80),
-            const SizedBox(height: 6),
+            Elephant(size: 80),
+            SizedBox(height: 6),
             Text(
               searching
                   ? 'No word “${vm.query.trim()}” found'
                   : 'Nothing here yet',
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
             ),
-            const SizedBox(height: 4),
-            const Text(
+            SizedBox(height: 4),
+            Text(
               'Not in your collection yet. Make it your next discovery.\nBelum ada di koleksimu.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: VaciColors.mute, fontSize: 12.5),
+              style: TextStyle(color: context.c.mute, fontSize: 12.5),
             ),
             if (searching) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               PrimaryButton(
                 label: '+ Add “${vm.query.trim()}” to Treasury',
                 onPressed: () => context.push(
@@ -115,39 +115,39 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
     final list = vm.visible;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
+        padding: EdgeInsets.fromLTRB(18, 18, 18, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Treasury',
               style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
             ),
             Text(
               'Your words, kept close. ${vm.all.length} saved',
-              style: const TextStyle(color: VaciColors.mute),
+              style: TextStyle(color: context.c.mute),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             TextField(
               controller: _controller,
               onChanged: vm.setQuery,
               decoration: InputDecoration(
                 hintText: 'Search words',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: Icon(Icons.search),
                 filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                fillColor: context.c.card,
+                contentPadding: EdgeInsets.symmetric(vertical: 12),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: VaciColors.line),
+                  borderSide: BorderSide(color: context.c.line),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: VaciColors.pri),
+                  borderSide: BorderSide(color: context.c.pri),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -195,7 +195,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
                   : ListView.separated(
                       itemCount: list.length,
                       separatorBuilder: (_, _) =>
-                          const Divider(height: 1, color: VaciColors.line),
+                          Divider(height: 1, color: context.c.line),
                       itemBuilder: (context, i) {
                         final w = list[i];
                         return ListTile(
@@ -205,16 +205,16 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
                             children: [
                               Text(
                                 w.word,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              SizedBox(width: 6),
                               Text(
                                 w.pos,
-                                style: const TextStyle(
-                                  color: VaciColors.mute,
+                                style: TextStyle(
+                                  color: context.c.mute,
                                   fontSize: 12,
                                 ),
                               ),
@@ -225,7 +225,7 @@ class _TreasuryScreenState extends State<TreasuryScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               if (w.priority)
-                                const Padding(
+                                Padding(
                                   padding: EdgeInsets.only(right: 6),
                                   child: Text('⭐'),
                                 ),

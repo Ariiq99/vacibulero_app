@@ -4,6 +4,7 @@ import '../core/theme.dart';
 import '../models/word_entry.dart';
 import 'common.dart';
 import 'elephant.dart';
+import 'speak_button.dart';
 
 class NewWordSheet extends StatelessWidget {
   final WordEntry entry;
@@ -21,12 +22,21 @@ class NewWordSheet extends StatelessWidget {
           children: [
             const Elephant(size: 70),
             const SizedBox(height: 4),
-            const Text('NEW WORD LEARNED!',
-                style: TextStyle(color: VaciColors.mute, fontWeight: FontWeight.w800, fontSize: 12)),
+            Text('NEW WORD LEARNED!',
+                style: TextStyle(color: context.c.mute, fontWeight: FontWeight.w800, fontSize: 12)),
             Text(entry.word, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
-            Text(
-              [entry.pos, if (entry.ipa.isNotEmpty) entry.ipa].join(' · '),
-              style: const TextStyle(color: VaciColors.pri, fontWeight: FontWeight.w700),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    [entry.pos, if (entry.ipa.isNotEmpty) entry.ipa].join(' · '),
+                    style: TextStyle(color: context.c.pri, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SpeakButton(text: entry.word),
+              ],
             ),
             const SizedBox(height: 6),
             Text(entry.meaningId,
@@ -39,12 +49,12 @@ class NewWordSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('IN A SENTENCE · DALAM KALIMAT',
-                        style: TextStyle(color: VaciColors.mute, fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('IN A SENTENCE · DALAM KALIMAT',
+                        style: TextStyle(color: context.c.mute, fontSize: 11, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
                     Text('“${entry.example}”'),
                     if (entry.exampleId.isNotEmpty)
-                      Text(entry.exampleId, style: const TextStyle(color: VaciColors.mute, fontSize: 12)),
+                      Text(entry.exampleId, style: TextStyle(color: context.c.mute, fontSize: 12)),
                   ],
                 ),
               ),

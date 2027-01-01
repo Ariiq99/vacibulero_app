@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/theme.dart';
 import '../data/explore_content.dart';
+import '../viewmodels/settings_viewmodel.dart';
 import '../widgets/common.dart';
+import 'package:provider/provider.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -14,17 +16,17 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   int _theme = 0;
-  int _level = 0;
+  late int _level = context.read<SettingsViewModel>().level;
 
   Widget _box({required bool selected, required VoidCallback onTap, required Widget child}) => InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: selected ? VaciColors.soft : Colors.white,
+            color: selected ? context.c.soft : context.c.card,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: selected ? VaciColors.pri : VaciColors.line, width: 1.5),
+            border: Border.all(color: selected ? context.c.pri : context.c.line, width: 1.5),
           ),
           child: child,
         ),
@@ -34,14 +36,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(18),
         children: [
-          const Text('Follow your curiosity.', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
-          const Text('A new word. A wider world.\nSatu kata baru, dunia yang lebih luas.',
-              style: TextStyle(color: VaciColors.mute)),
-          const SizedBox(height: 16),
-          const Text('1 · CHOOSE A THEME', style: TextStyle(color: VaciColors.mute, fontWeight: FontWeight.w800, fontSize: 12)),
-          const SizedBox(height: 8),
+          Text('Follow your curiosity.', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+          Text('A new word. A wider world.\nSatu kata baru, dunia yang lebih luas.',
+              style: TextStyle(color: context.c.mute)),
+          SizedBox(height: 16),
+          Text('1 · CHOOSE A THEME', style: TextStyle(color: context.c.mute, fontWeight: FontWeight.w800, fontSize: 12)),
+          SizedBox(height: 8),
           Row(
             children: [
               for (var i = 0; i < exploreThemes.length; i++)
@@ -53,10 +55,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       onTap: () => setState(() => _theme = i),
                       child: Column(
                         children: [
-                          Text(exploreThemes[i].emoji, style: const TextStyle(fontSize: 24)),
+                          Text(exploreThemes[i].emoji, style: TextStyle(fontSize: 24)),
                           Text(exploreThemes[i].name,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+                              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
                         ],
                       ),
                     ),
@@ -64,12 +66,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
             ],
           ),
-          const SizedBox(height: 18),
-          const Text('2 · CHOOSE YOUR LEVEL', style: TextStyle(color: VaciColors.mute, fontWeight: FontWeight.w800, fontSize: 12)),
-          const SizedBox(height: 8),
+          SizedBox(height: 18),
+          Text('2 · CHOOSE YOUR LEVEL', style: TextStyle(color: context.c.mute, fontWeight: FontWeight.w800, fontSize: 12)),
+          SizedBox(height: 8),
           for (var i = 0; i < levelNames.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: EdgeInsets.only(bottom: 8),
               child: _box(
                 selected: _level == i,
                 onTap: () => setState(() => _level = i),
@@ -78,14 +80,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(levelNames[i], style: const TextStyle(fontWeight: FontWeight.w800)),
-                      Text(levelHints[i], style: const TextStyle(color: VaciColors.mute, fontSize: 12)),
+                      Text(levelNames[i], style: TextStyle(fontWeight: FontWeight.w800)),
+                      Text(levelHints[i], style: TextStyle(color: context.c.mute, fontSize: 12)),
                     ],
                   ),
                 ),
               ),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           PrimaryButton(
             label: 'Start exploring',
             onPressed: () => context.push('/explore/cards?theme=$_theme&level=$_level'),

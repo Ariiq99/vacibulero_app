@@ -1,3 +1,6 @@
+import '../data/sentence_variants.dart';
+import 'sentence_pair.dart';
+
 enum WordStatus { learning, review, mastered }
 
 class WordEntry {
@@ -11,8 +14,10 @@ class WordEntry {
   final WordStatus status;
   final bool priority;
   final DateTime createdAt;
-  final int step; // review step 0..3 (used from Sprint 2)
+  final int step; // consecutive correct reviews, 0..3 (3 = mastered)
   final DateTime? dueAt;
+  final List<SentencePair> extraSentences; // extra examples from the dictionary
+  final List<int> usedSentences; // indexes into allSentences, oldest first
 
   const WordEntry({
     required this.word,
@@ -27,9 +32,36 @@ class WordEntry {
     this.priority = false,
     this.step = 0,
     this.dueAt,
+    this.extraSentences = const [],
+    this.usedSentences = const [],
   });
 
-  WordEntry copyWith({WordStatus? status, bool? priority, int? step, DateTime? dueAt, bool clearDue = false}) {
+  /// Original example first, then dictionary extras, then curated variants.
+  List<SentencePair> get allSentences {
+    final seen = <String>{};
+    final list = <SentencePair>[];
+    void add(SentencePair s) {
+      if (s.en.isNotEmpty && seen.add(s.en.toLowerCase())) list.add(s);
+    }
+
+    add(SentencePair(example, exampleId));
+    for (final s in extraSentences) {
+      add(s);
+    }
+    for (final s in kSentenceVariants[word] ?? const <SentencePair>[]) {
+      add(s);
+    }
+    return list;
+  }
+
+  WordEntry copyWith({
+    WordStatus? status,
+    bool? priority,
+    int? step,
+    DateTime? dueAt,
+    bool clearDue = false,
+    List<int>? usedSentences,
+  }) {
     return WordEntry(
       word: word,
       pos: pos,
@@ -43,6 +75,8 @@ class WordEntry {
       createdAt: createdAt,
       step: step ?? this.step,
       dueAt: clearDue ? null : (dueAt ?? this.dueAt),
+      extraSentences: extraSentences,
+      usedSentences: usedSentences ?? this.usedSentences,
     );
   }
 
@@ -59,6 +93,8 @@ class WordEntry {
         'createdAt': createdAt.toIso8601String(),
         'step': step,
         'dueAt': dueAt?.toIso8601String(),
+        'extraSentences': extraSentences.map((s) => s.toJson()).toList(),
+        'usedSentences': usedSentences,
       };
 
   factory WordEntry.fromJson(Map<String, dynamic> j) => WordEntry(
@@ -74,5 +110,9 @@ class WordEntry {
         createdAt: DateTime.parse(j['createdAt'] as String),
         step: (j['step'] ?? 0) as int,
         dueAt: j['dueAt'] == null ? null : DateTime.parse(j['dueAt'] as String),
+        extraSentences: ((j['extraSentences'] ?? []) as List<dynamic>)
+            .map((e) => SentencePair.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+        usedSentences: ((j['usedSentences'] ?? []) as List<dynamic>).map((e) => e as int).toList(),
       );
 }
