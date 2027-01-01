@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../models/sentence_pair.dart';
+
 class LookupResult {
   final String pos;
   final String ipa;
@@ -9,6 +11,7 @@ class LookupResult {
   final String example;
   final String meaningId;
   final String exampleId;
+  final List<SentencePair> extra;
 
   const LookupResult({
     required this.pos,
@@ -17,10 +20,11 @@ class LookupResult {
     required this.example,
     required this.meaningId,
     required this.exampleId,
+    this.extra = const [],
   });
 }
 
-/// Looks up a word: part of speech, IPA, audio and example from
+/// Looks up a word: part of speech, IPA, audio and example sentences from
 /// dictionaryapi.dev, and Indonesian translations from MyMemory.
 /// Every call fails soft so the app still saves the word offline.
 class DictionaryService {
@@ -30,7 +34,7 @@ class DictionaryService {
     var pos = 'word';
     var ipa = '';
     var audio = '';
-    var example = '';
+    final examples = <String>[];
 
     try {
       final r = await http
@@ -48,11 +52,11 @@ class DictionaryService {
         final meanings = (entry['meanings'] ?? []) as List<dynamic>;
         if (meanings.isNotEmpty) {
           pos = ((meanings.first as Map<String, dynamic>)['partOfSpeech'] ?? 'word') as String;
-          for (final m in meanings) {
-            for (final d in ((m as Map<String, dynamic>)['definitions'] ?? []) as List<dynamic>) {
-              final ex = ((d as Map<String, dynamic>)['example'] ?? '') as String;
-              if (example.isEmpty && ex.isNotEmpty) example = ex;
-            }
+        }
+        for (final m in meanings) {
+          for (final d in ((m as Map<String, dynamic>)['definitions'] ?? []) as List<dynamic>) {
+            final ex = ((d as Map<String, dynamic>)['example'] ?? '') as String;
+            if (ex.isNotEmpty && !examples.contains(ex)) examples.add(ex);
           }
         }
       }
@@ -60,6 +64,7 @@ class DictionaryService {
       // offline or unknown word: keep defaults
     }
 
+    final example = examples.isEmpty ? '' : examples.first;
     final meaningId = await _translate(word);
     final exampleId = example.isEmpty ? '' : await _translate(example);
 
@@ -70,6 +75,7 @@ class DictionaryService {
       example: example,
       meaningId: meaningId.isEmpty ? 'Meaning coming soon' : meaningId,
       exampleId: exampleId,
+      extra: examples.skip(1).take(3).map((e) => SentencePair(e)).toList(),
     );
   }
 

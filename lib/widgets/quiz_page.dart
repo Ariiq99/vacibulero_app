@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../models/study_word.dart';
+import '../services/sound_service.dart';
 import 'common.dart';
+import 'speak_button.dart';
 
 /// Context quiz used by both Explore (quick review) and Review time.
 /// Fill-in-the-blank from the word's example sentence, with an explanation
@@ -67,6 +69,11 @@ class _QuizPageState extends State<QuizPage> {
       if (ok) _correct++;
     });
     widget.onAnswered(_current, ok);
+    if (ok) {
+      SoundService.success();
+    } else {
+      SoundService.wrong();
+    }
   }
 
   void _next() {
@@ -85,24 +92,24 @@ class _QuizPageState extends State<QuizPage> {
   Widget _option(StudyWord o) {
     final picked = _picked;
     final isRight = o.word == _current.word;
-    Color border = VaciColors.line;
-    Color fill = Colors.white;
+    Color border = context.c.line;
+    Color fill = context.c.card;
     if (picked != null) {
       if (isRight) {
-        border = VaciColors.ok;
-        fill = VaciColors.soft;
+        border = context.c.ok;
+        fill = context.c.soft;
       } else if (o.word == picked) {
-        border = VaciColors.bad;
+        border = context.c.bad;
       }
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
         onTap: () => _pick(o.word),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(14),
+          padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(14),
@@ -110,7 +117,7 @@ class _QuizPageState extends State<QuizPage> {
           ),
           child: Text(
             (picked != null && isRight ? '✓  ' : picked == o.word ? '✗  ' : '') + o.word,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
         ),
       ),
@@ -127,42 +134,42 @@ class _QuizPageState extends State<QuizPage> {
         : 'Which word means “${_current.meaningId}”?';
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.of(context).maybePop()),
-        title: Text(widget.title, style: const TextStyle(fontSize: 14, color: VaciColors.mute)),
+        leading: IconButton(icon: Icon(Icons.close), onPressed: () => Navigator.of(context).maybePop()),
+        title: Text(widget.title, style: TextStyle(fontSize: 14, color: context.c.mute)),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(18),
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: _done / _total,
               minHeight: 8,
-              backgroundColor: VaciColors.line,
-              color: VaciColors.pri,
+              backgroundColor: context.c.line,
+              color: context.c.pri,
             ),
           ),
-          const SizedBox(height: 14),
-          const Text('Let’s use it in context.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+          SizedBox(height: 14),
+          Text('Let’s use it in context.', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
           Text(
             _hasBlank ? 'Choose the word that completes the sentence.' : 'Choose the word that matches the meaning.',
-            style: const TextStyle(color: VaciColors.mute),
+            style: TextStyle(color: context.c.mute),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           VaciCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('QUESTION', style: TextStyle(color: VaciColors.mute, fontSize: 11, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Text(prompt, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.3)),
+                Text('QUESTION', style: TextStyle(color: context.c.mute, fontSize: 11, fontWeight: FontWeight.w800)),
+                SizedBox(height: 6),
+                Text(prompt, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.3)),
               ],
             ),
           ),
           for (final o in _options) _option(o),
           if (picked != null) ...[
             VaciCard(
-              color: VaciColors.soft,
+              color: context.c.soft,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -172,22 +179,24 @@ class _QuizPageState extends State<QuizPage> {
                         : widget.requeueWrong
                             ? 'Almost! We’ll show it again.'
                             : 'Almost! It will come back in your next review.',
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: VaciColors.pri),
+                    style: TextStyle(fontWeight: FontWeight.w800, color: context.c.pri),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   for (final o in _options)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
+                      padding: EdgeInsets.only(bottom: 3),
                       child: Text(
                         o.word == _current.word
                             ? '✓ ${o.word} (${o.meaningId}): ${_hasBlank ? 'completes the sentence in context.' : 'matches this meaning.'}'
                             : '✗ ${o.word} (${o.meaningId}): a different meaning, so it doesn’t fit here.',
-                        style: const TextStyle(fontSize: 12.5),
+                        style: TextStyle(fontSize: 12.5),
                       ),
                     ),
+                  const SizedBox(height: 6),
+                  Align(alignment: Alignment.centerLeft, child: SpeakButton(text: _current.example.isEmpty ? _current.word : _current.example)),
                   if (_current.exampleId.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(_current.exampleId, style: const TextStyle(fontSize: 12.5, color: VaciColors.mute)),
+                    SizedBox(height: 4),
+                    Text(_current.exampleId, style: TextStyle(fontSize: 12.5, color: context.c.mute)),
                   ],
                 ],
               ),

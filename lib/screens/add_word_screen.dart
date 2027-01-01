@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../core/theme.dart';
 import '../models/word_entry.dart';
+import '../services/sound_service.dart';
+import '../viewmodels/progress_viewmodel.dart';
 import '../viewmodels/words_viewmodel.dart';
 import '../widgets/common.dart';
 import '../widgets/elephant.dart';
@@ -42,6 +44,8 @@ class _AddWordScreenState extends State<AddWordScreen> {
       case AddOutcome.duplicate:
         _snack('Already in your Treasury.');
       case AddOutcome.added:
+        context.read<ProgressViewModel>().onWordSaved();
+        SoundService.success();
         _showSheet(result.entry!);
     }
   }
@@ -49,8 +53,8 @@ class _AddWordScreenState extends State<AddWordScreen> {
   void _showSheet(WordEntry entry) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: VaciColors.bg,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: context.c.bg,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (sheetContext) => NewWordSheet(
         entry: entry,
         onAnother: () {
@@ -69,23 +73,23 @@ class _AddWordScreenState extends State<AddWordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.close), onPressed: () => context.pop()),
+        leading: IconButton(icon: Icon(Icons.close), onPressed: () => context.pop()),
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: [
-              const Elephant(size: 100),
-              const SizedBox(height: 8),
-              const Text('Found a new word?', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              const Text(
+              Elephant(size: 100),
+              SizedBox(height: 8),
+              Text('Found a new word?', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+              SizedBox(height: 4),
+              Text(
                 'Type it below. We’ll do the rest.\nKetik katanya, sisanya kami yang urus.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: VaciColors.mute),
+                style: TextStyle(color: context.c.mute),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               TextField(
                 controller: _controller,
                 autofocus: true,
@@ -93,27 +97,27 @@ class _AddWordScreenState extends State<AddWordScreen> {
                 textCapitalization: TextCapitalization.none,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                 decoration: InputDecoration(
                   hintText: 'e.g. serendipity',
                   filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.all(18),
+                  fillColor: context.c.card,
+                  contentPadding: EdgeInsets.all(18),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: VaciColors.line),
+                    borderSide: BorderSide(color: context.c.line),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: VaciColors.pri, width: 1.5),
+                    borderSide: BorderSide(color: context.c.pri, width: 1.5),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               PrimaryButton(label: _loading ? 'Looking it up…' : 'Add word', onPressed: _loading ? null : _submit),
-              const SizedBox(height: 10),
-              const Text('Try: wanderlust · ephemeral', style: TextStyle(color: VaciColors.mute, fontSize: 12)),
+              SizedBox(height: 10),
+              Text('Try: wanderlust · ephemeral', style: TextStyle(color: context.c.mute, fontSize: 12)),
             ],
           ),
         ),

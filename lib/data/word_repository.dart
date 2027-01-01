@@ -6,14 +6,21 @@ import '../models/word_entry.dart';
 
 /// Local persistence for Sprint 1. Replace with a Supabase-backed
 /// implementation later (PB-01) without touching the view models.
+/// Set to false to start every new account with an empty Treasury.
+const kSeedDemoWords = true;
+
 class WordRepository {
-  static const _key = 'vaci_words_v1';
-  static const _seededKey = 'vaci_seeded_v1';
+  /// Data is stored per account, so two users on one phone never mix words.
+  final String userKey;
+  WordRepository({this.userKey = 'guest'});
+
+  String get _key => 'vaci_words_v1_$userKey';
+  String get _seededKey => 'vaci_seeded_v1_$userKey';
 
   Future<List<WordEntry>> load() async {
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool(_seededKey) ?? false)) {
-      final seed = _seed();
+      final seed = kSeedDemoWords ? _seed() : <WordEntry>[];
       await save(seed);
       await prefs.setBool(_seededKey, true);
       return seed;
@@ -23,6 +30,13 @@ class WordRepository {
     return (jsonDecode(raw) as List<dynamic>)
         .map((e) => WordEntry.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  /// Clears this account's words and the seeded flag; load() then re-seeds.
+  Future<void> reset() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_key);
+    await prefs.remove(_seededKey);
   }
 
   Future<void> save(List<WordEntry> words) async {

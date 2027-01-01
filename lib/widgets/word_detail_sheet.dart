@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../viewmodels/words_viewmodel.dart';
 import 'common.dart';
+import 'speak_button.dart';
 
 /// Detail bottom sheet. Closes with the X button or by tapping outside.
 class WordDetailSheet extends StatelessWidget {
@@ -17,7 +18,7 @@ class WordDetailSheet extends StatelessWidget {
     final w = vm.byWord(word);
     if (w == null) return const SizedBox.shrink();
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(18, 8, 18, 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -26,18 +27,26 @@ class WordDetailSheet extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('WORD DETAILS',
-                    style: TextStyle(color: VaciColors.mute, fontWeight: FontWeight.w800, fontSize: 12)),
+                Text('WORD DETAILS',
+                    style: TextStyle(color: context.c.mute, fontWeight: FontWeight.w800, fontSize: 12)),
                 IconButton(
-                  icon: const Icon(Icons.close, color: VaciColors.mute),
+                  icon: Icon(Icons.close, color: context.c.mute),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
             Text(w.word, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
-            Text(
-              [w.pos, if (w.ipa.isNotEmpty) w.ipa, if (w.priority) '⭐ Priority'].join(' · '),
-              style: const TextStyle(color: VaciColors.pri, fontWeight: FontWeight.w700),
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    [w.pos, if (w.ipa.isNotEmpty) w.ipa, if (w.priority) '⭐ Priority'].join(' · '),
+                    style: TextStyle(color: context.c.pri, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SpeakButton(text: w.word),
+              ],
             ),
             const SizedBox(height: 6),
             Text(w.meaningId, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
@@ -48,16 +57,22 @@ class WordDetailSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('IN A SENTENCE · DALAM KALIMAT',
-                        style: TextStyle(color: VaciColors.mute, fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('IN A SENTENCE · DALAM KALIMAT',
+                        style: TextStyle(color: context.c.mute, fontSize: 11, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
                     Text('“${w.example}”'),
                     if (w.exampleId.isNotEmpty)
-                      Text(w.exampleId, style: const TextStyle(color: VaciColors.mute, fontSize: 12)),
+                      Text(w.exampleId, style: TextStyle(color: context.c.mute, fontSize: 12)),
                   ],
                 ),
               ),
-            StatusChip(w.status),
+            Row(
+              children: [
+                StatusChip(w.status),
+                const SizedBox(width: 10),
+                Text('Review progress: ${w.step} / 3', style: TextStyle(color: context.c.mute, fontSize: 12)),
+              ],
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
